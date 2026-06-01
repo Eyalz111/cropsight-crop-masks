@@ -1,0 +1,24 @@
+{
+  "country": "South Africa",
+  "crop": "maize",
+  "source": "worldcereal_v100",
+  "source_url": "https://zenodo.org/records/7875105",
+  "recipe": "pixel_mask",
+  "recipe_params": {
+    "density_threshold": 0.20,
+    "buffer_km": 2.0,
+    "coarse_res_deg": 0.008,
+    "top_n": 1,
+    "aez_tiles": [10162, 30112],
+    "clip_admin_l1": ["Free State", "Mpumalanga", "North West"],
+    "variant": "Run 05 (res=10 grid sampling, trim2012 training)"
+  },
+  "build_date": "2026-06-01T00:00:00+00:00",
+  "package_version": "0.1.0",
+  "git_commit": null,
+  "notes": "Polygon used in South Africa maize validation session (June 2026). Clipped to the SA Maize Triangle (Free State + Mpumalanga + North West). Multi-year LOO mean LT@H 18.36% across 5 years.",
+  "extras": {
+    "validation_session": "crop-yield-validation/south-africa-maize-2026/",
+    "source_polygon_file": "data/polygons/ZA_MAIZE_native10m_tight.geojson"
+  }
+}

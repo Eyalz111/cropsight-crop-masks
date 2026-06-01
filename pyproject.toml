@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cropsight-crop-masks"
+version = "0.1.0"
+description = "CropSight internal toolkit for building crop-mask polygons from WorldCereal, USDA CDL, CORINE, and FAO GAUL."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary - CropSight internal use only" }
+authors = [
+    { name = "CropSight" },
+]
+
+dependencies = [
+    "geopandas>=1.0,<2.0",
+    "rasterio>=1.4,<2.0",
+    "shapely>=2.0,<3.0",
+    "numpy>=1.24,<3.0",
+    "requests>=2.28,<3.0",
+    "matplotlib>=3.7,<4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4,<9.0",
+    "ruff>=0.5,<1.0",
+]
+
+[project.scripts]
+cropmask = "cropsight_masks.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cropsight_masks = ["py.typed"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM"]
+ignore = [
+    "E501",   # line length (handled by formatter)
+    "B008",   # function calls in default args (common in CLI)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+"examples/*" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"

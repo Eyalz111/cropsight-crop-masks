@@ -1,0 +1,22 @@
+{
+  "country": "Kenya",
+  "crop": "maize",
+  "source": "worldcereal_v100",
+  "source_url": "https://zenodo.org/records/7875105",
+  "recipe": "pixel_mask",
+  "recipe_params": {
+    "density_threshold": 0.10,
+    "buffer_km": 5.0,
+    "coarse_res_deg": 0.008,
+    "top_n": 1,
+    "aez_tiles": [12048, 31114, 36124]
+  },
+  "build_date": "2026-05-30T00:00:00+00:00",
+  "package_version": "0.1.0",
+  "git_commit": null,
+  "notes": "Polygon used in Kenya maize validation session (May 2026). Multi-year LOO mean LT@H 10.22%.",
+  "extras": {
+    "validation_session": "crop-yield-validation/kenya-maize-2026/",
+    "source_polygon_file": "data/polygons/KE_MAIZE_native10m.geojson"
+  }
+}

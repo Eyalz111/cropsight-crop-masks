@@ -1,0 +1,20 @@
+{
+  "country": "Romania",
+  "crop": "wheat",
+  "source": "corine_2018",
+  "source_url": "https://image.discomap.eea.europa.eu/arcgis/rest/services/Corine/CLC2018_WM/MapServer/0",
+  "recipe": "vector_clip",
+  "recipe_params": {
+    "corine_class": 211,
+    "dissolve": true,
+    "simplify_deg": 0.01
+  },
+  "build_date": "2026-04-15T00:00:00+00:00",
+  "package_version": "0.1.0",
+  "git_commit": null,
+  "notes": "Romania wheat-area footprint built from CORINE class 211 (non-irrigated arable land) dissolved across all NUTS-2 regions. The original session also produced per-NUTS subdivisions; this is the canonical national footprint.",
+  "extras": {
+    "validation_session": "wheat-validation/",
+    "source_polygon_file": "wheat-validation/polygons/romania_arable_211.geojson"
+  }
+}
