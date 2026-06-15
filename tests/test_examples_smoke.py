@@ -19,6 +19,7 @@ EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
         "italy_wine_sicilia.py",
         "bulgaria_wheat.py",
         "romania_wheat.py",
+        "kenya_pineapple.py",
     ],
 )
 def test_example_parses(name):

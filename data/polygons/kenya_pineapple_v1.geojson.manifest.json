@@ -1,0 +1,27 @@
+{
+  "country": "Kenya",
+  "crop": "pineapple",
+  "source": "osm_overpass",
+  "source_url": "https://www.openstreetmap.org/way/296609483",
+  "recipe": "osm_estate_boundary",
+  "recipe_params": {
+    "osm_way_id": 296609483,
+    "operator_match": "Del Monte",
+    "fetch_endpoint": "https://api.openstreetmap.org/api/0.6/way/{id}/full.json",
+    "overpass_fallback": "https://overpass-api.de/api/interpreter (POST, needs User-Agent)",
+    "dissolve": false,
+    "buffer_km": 0,
+    "top_n": 1
+  },
+  "build_date": "2026-06-09T00:00:00+00:00",
+  "package_version": "0.1.0",
+  "git_commit": null,
+  "notes": "Real Del Monte estate boundary from OSM (way 296609483, landuse=farmland), 4396.1 ha ~= 0.90x the ~4900 ha planted estimate. Captures ~90% of Kenya's national pineapple output (one operator). Kenya pineapple was a STRESS-TEST: perennial + irrigated + single-operator crop is out of the model's envelope (no epoch budget beats a trailing-3yr baseline; see MBI II.10). Polygon/data are sound; the crop is not weather-driven.",
+  "extras": {
+    "validation_session": "crop-yield-validation/kenya-pineapple-2026/",
+    "source_polygon_file": "crop-yield-validation/kenya-pineapple-2026/data/polygons/estates/delmonte.geojson",
+    "geo_area_ha": 4396.1,
+    "coverage_note": "Del Monte only (the dominant producer). Two minor estates (Kakuzi ~99 ha, Ndemo ~199 ha) remain provisional boxes in the validation session and are NOT shipped here.",
+    "recipe_status": "OSM is a manual/standalone source pattern (no sources/osm.py module yet); fetched via examples/kenya_pineapple.py. Promoting to a package source is a tracked follow-up."
+  }
+}

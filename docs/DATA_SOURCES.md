@@ -178,18 +178,52 @@ wrapper forces EPSG:4326 when CRS is missing. See [GOTCHAS.md](GOTCHAS.md).
 
 ---
 
+## 5. OpenStreetMap — estate boundaries (manual / standalone)
+
+**What:** Crowd-sourced geodata. Used here for one narrow but important case:
+**single-operator specialty crops that have no per-pixel mask** (pineapple,
+most tropical fruit — WorldCereal is cereals-only, CORINE is EU-only, CDL is
+US-only). When one operator is the large majority of a country's output, the
+operator's mapped estate boundary is the right polygon.
+
+**Coverage:** Wherever the estate is mapped in OSM (well-mapped for large named
+plantations; absent for smallholders).
+
+**Access paths:**
+- **OSM API (single known feature):**
+  `https://api.openstreetmap.org/api/0.6/way/{id}/full.json` — returns the way +
+  all its nodes; assemble nodes → Polygon. **Reliable** even when Overpass is down.
+- **Overpass (discovery by tag):**
+  `https://overpass-api.de/api/interpreter` — POST a query (e.g. `landuse=farmland`
+  with `name`/`operator` matching the operator). **Requires a `User-Agent` header**
+  (else HTTP 406) and frequently returns 504 under load — fall back to the OSM API.
+
+**License:** ODbL (attribution + share-alike on derived geodata).
+
+**Wrapper:** *none yet* — fetched via the standalone example
+`examples/kenya_pineapple.py`. Promoting this to a `cropsight_masks.sources.osm`
+module + an `osm_estate_boundary` recipe is a tracked follow-up.
+
+**Worked example:** Kenya pineapple — Del Monte (OSM way 296609483,
+`landuse=farmland`, 4,396 ha ≈ 0.90× the planted estimate). Shipped as
+`data/polygons/kenya_pineapple_v1.geojson`. ⚠️ stress-test crop (out of the
+model's envelope — see INVENTORY note + MBI II.10).
+
+---
+
 ## Source × crop coverage matrix
 
 See [DECISION_TREE.md](DECISION_TREE.md) for the live decision rule. Quick
 summary of what each source can deliver:
 
-| Crop family | WorldCereal v100 | CDL (US) | CORINE (EU) |
-|---|---|---|---|
-| Maize / corn | ✅ dedicated | ✅ class 1 | ⚠️ 211 (generic) |
-| Wheat | ✅ "winter cereals" | ✅ 22/23/24 | ⚠️ 211 |
-| Vineyards | ❌ | ✅ 69 | ✅ 221 |
-| Olive groves | ❌ | n/a | ✅ 223 |
-| Rice | ⚠️ in temp crops | ✅ 3 | ✅ 213 |
-| Soybeans | ❌ (v200) | ✅ 5 | ⚠️ 211 |
-| Sunflower | ❌ (v200) | ✅ 6 | ⚠️ 211 |
-| Cotton | ❌ | ✅ 2 | ⚠️ 211 |
+| Crop family | WorldCereal v100 | CDL (US) | CORINE (EU) | OSM estate |
+|---|---|---|---|---|
+| Maize / corn | ✅ dedicated | ✅ class 1 | ⚠️ 211 (generic) | — |
+| Pineapple / tropical fruit (single-operator) | ❌ | ❌ | ❌ | ✅ estate boundary |
+| Wheat | ✅ "winter cereals" | ✅ 22/23/24 | ⚠️ 211 | — |
+| Vineyards | ❌ | ✅ 69 | ✅ 221 | — |
+| Olive groves | ❌ | n/a | ✅ 223 | — |
+| Rice | ⚠️ in temp crops | ✅ 3 | ✅ 213 | — |
+| Soybeans | ❌ (v200) | ✅ 5 | ⚠️ 211 | — |
+| Sunflower | ❌ (v200) | ✅ 6 | ⚠️ 211 | — |
+| Cotton | ❌ | ✅ 2 | ⚠️ 211 | — |

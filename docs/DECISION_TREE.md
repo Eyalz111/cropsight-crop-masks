@@ -13,6 +13,8 @@ explains *why*, so future maintainers can extend it confidently.
    {maize, wheat, cereals, soy, ...}?              -> WorldCereal
                                                        (CORINE 211 is too generic)
 4. Anywhere else (Africa, Asia, S. America)?       -> WorldCereal
+4b. Single-operator specialty crop with NO
+    per-pixel mask (pineapple, tropical fruit)?    -> OSM estate boundary (manual)
 5. No per-pixel source for this (country, crop)?   -> GAUL admin-boundary fallback
 ```
 
@@ -50,6 +52,20 @@ For Africa, Asia, South America: no equivalent of CDL or CORINE exists at
 continental scale. WorldCereal is the only global per-pixel source with
 crop-specific (rather than land-cover) classes. The 10 m native resolution
 matters in regions with fragmented smallholder agriculture.
+
+### Branch 4b — single-operator specialty crop → OSM estate boundary
+
+Some crops have **no per-pixel mask anywhere** — WorldCereal is cereals-only,
+CORINE is EU-only, CDL is US-only. Pineapple and most tropical fruit fall here.
+When ~90% of a country's output comes from **one operator**, an admin boundary
+is hopelessly diluted and the right polygon is the **operator's real estate
+boundary from OpenStreetMap** (see [DATA_SOURCES.md](DATA_SOURCES.md) §5).
+Fetch a known way via the OSM API (`/way/{id}/full.json`) or discover by
+`operator`/`name` tag via Overpass. Currently a manual recipe (no `sources/osm`
+module yet) — see `examples/kenya_pineapple.py`. Worked example: Kenya pineapple
+/ Del Monte (4,396 ha). ⚠️ Note such crops are often *out of the model's
+envelope* (perennial/irrigated) — build the polygon, but expect a stress-test,
+not a deployable region (MBI II.10).
 
 ### Branch 5 — Fallback → GAUL admin boundary
 

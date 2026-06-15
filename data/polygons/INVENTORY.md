@@ -13,6 +13,9 @@ output looks like without running anything. Each polygon has a sidecar
 | `italy_wine_sicilia_v1.geojson` | Italy (Sicilia) | wine grapes | CORINE 2018 | vector_clip, class 221, dissolved | `italian-wine-validation-and-first-leadtime-2024-25/` |
 | `bulgaria_wheat_v1.geojson` | Bulgaria | wheat | CORINE 2018 | vector_clip, class 211, dissolved + simplified | `wheat-validation/` |
 | `romania_wheat_v1.geojson` | Romania | wheat | CORINE 2018 | vector_clip, class 211, dissolved + simplified | `wheat-validation/` |
+| `kenya_pineapple_v1.geojson` | Kenya | pineapple | OpenStreetMap (way 296609483) | osm_estate_boundary, Del Monte estate (4,396 ha) | `kenya-pineapple-2026/` ⚠️ stress-test |
+
+> ⚠️ **`kenya_pineapple_v1`** is a real Del Monte estate boundary (4,396 ha ≈ 0.90× the planted estimate), but pineapple was a *stress-test*: a perennial + irrigated + single-operator crop is out of the model's envelope (no epoch budget beat a trailing-3yr baseline — see MBI II.10). The polygon is sound and reusable as a known-label pineapple training site; the crop is just not weather-driven. It uses a new recipe (`osm_estate_boundary`) for single-operator specialty crops with no per-pixel mask.
 
 ## Loading a polygon
 
