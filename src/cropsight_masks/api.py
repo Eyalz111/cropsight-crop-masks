@@ -20,9 +20,9 @@ import geopandas as gpd
 
 from cropsight_masks.manifest import Manifest, detect_git_commit, write_manifest
 from cropsight_masks.recipes import build_admin_boundary_polygon, build_pixel_mask_polygon
-from cropsight_masks.sources import cdl, corine, gaul, worldcereal
+from cropsight_masks.sources import cdl, corine, eucropmap, gaul, worldcereal
 
-SourceName = Literal["auto", "worldcereal", "cdl", "corine", "gaul"]
+SourceName = Literal["auto", "worldcereal", "cdl", "corine", "gaul", "eucropmap"]
 
 
 COUNTRY_TO_GAUL_NAME: dict[str, str] = {
@@ -63,6 +63,12 @@ DEFAULTS: dict[tuple[str, str], dict[str, Any]] = {
     ("italy", "vineyards"):     {"source": "corine", "corine_class": 221},
     ("bulgaria", "wheat"):      {"source": "corine", "corine_class": 211},
     ("romania", "wheat"):       {"source": "corine", "corine_class": 211},
+    # EUCROPMAP region-level recipes (Italy arable 2026-06). Threshold by crop density (MBI II.11):
+    ("italy", "soy"):           {"source": "eucropmap", "density_threshold": 0.05, "buffer_km": 1.0, "mode": "single"},   # sparse -> loose
+    ("italy", "soya"):          {"source": "eucropmap", "density_threshold": 0.05, "buffer_km": 1.0, "mode": "single"},
+    ("italy", "maize"):         {"source": "eucropmap", "density_threshold": 0.30, "buffer_km": 0.5, "mode": "single"},   # dense -> tight
+    ("italy", "durum"):         {"source": "eucropmap", "density_threshold": 0.20, "buffer_km": 0.5, "mode": "single"},   # dense south; use 0.05/1.0 for sparse central
+    ("italy", "durum wheat"):   {"source": "eucropmap", "density_threshold": 0.20, "buffer_km": 0.5, "mode": "single"},
 }
 
 
@@ -90,6 +96,10 @@ def build_polygon(
     buffer_km: float | None = None,
     coarse_res_deg: float = 0.008,
     top_n: int = 1,
+    mode: str = "single",
+    region_geom: Any = None,
+    nuts_id: str | None = None,
+    nuts_geojson_path: Path | None = None,
     clip_admin_l1: list[str] | None = None,
     gaul_dir: Path | None = None,
     worldcereal_tiles_dir: Path | None = None,
@@ -178,6 +188,25 @@ def build_polygon(
         )
         recipe = "admin_boundary"
         recipe_params = {"admin_names": clip_admin_l1, "buffer_km": buffer_km}
+    elif source == "eucropmap":
+        eu_mode = defaults.get("mode", mode)
+        gdf, source_meta = _build_eucropmap(
+            crop_norm,
+            region_geom=region_geom,
+            nuts_id=nuts_id,
+            nuts_geojson_path=nuts_geojson_path,
+            density_threshold=density_threshold,
+            buffer_km=buffer_km,
+            mode=eu_mode,
+            top_n=top_n,
+        )
+        recipe = "eucropmap_density_mask"
+        recipe_params = {
+            "density_threshold": density_threshold,
+            "buffer_m": buffer_km * 1000.0,
+            "mode": eu_mode,
+            "top_n": top_n,
+        }
     else:
         raise ValueError(f"Unknown source '{source}'")
 
@@ -332,4 +361,40 @@ def _build_gaul(
     return gdf, {
         "source": "gaul_2015",
         "source_url": gaul.GAUL_FAO_PORTAL,
+    }
+
+
+def _build_eucropmap(
+    crop_norm: str,
+    *,
+    region_geom,
+    nuts_id: str | None,
+    nuts_geojson_path: Path | None,
+    density_threshold: float,
+    buffer_km: float,
+    mode: str,
+    top_n: int,
+):
+    """EUCROPMAP region-level recipe (Italy arable 2026-06). Needs a region geometry."""
+    if region_geom is None:
+        if nuts_id is None or nuts_geojson_path is None:
+            raise ValueError(
+                "EUCROPMAP recipe needs a region: pass region_geom (EPSG:4326 shapely) "
+                "OR (nuts_id + nuts_geojson_path)."
+            )
+        nuts = gpd.read_file(nuts_geojson_path)
+        sel = nuts[nuts["NUTS_ID"] == nuts_id]
+        if sel.empty:
+            raise ValueError(f"NUTS_ID '{nuts_id}' not found in {nuts_geojson_path}")
+        region_geom = sel.to_crs("EPSG:4326").geometry.iloc[0]
+    gdf = eucropmap.build_eucropmap_polygon(
+        region_geom, crop_norm,
+        density_threshold=density_threshold,
+        buffer_m=buffer_km * 1000.0,
+        mode=mode,
+        top_n=top_n,
+    )
+    return gdf, {
+        "source": "eucropmap_2018",
+        "source_url": eucropmap.EUCROPMAP_PORTAL,
     }

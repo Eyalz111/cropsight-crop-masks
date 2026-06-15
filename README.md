@@ -10,7 +10,7 @@ Internal toolkit for building crop-mask polygons that feed CropSight's yield-pre
 
 | Piece | Purpose |
 |---|---|
-| `src/cropsight_masks/` | The package: 4 source modules (WorldCereal, CDL, CORINE, GAUL), 2 recipes (pixel-mask, admin-boundary), CLI |
+| `src/cropsight_masks/` | The package: 5 source modules (WorldCereal, CDL, CORINE, GAUL, EUCROPMAP), 2 recipes (pixel-mask, admin-boundary) + EUCROPMAP density-mask, CLI |
 | `examples/` | One reproducible script per validated region |
 | `data/polygons/` | 7 pre-built polygons with provenance manifests (see [INVENTORY](data/polygons/INVENTORY.md)) |
 | `docs/` | Source catalog, decision tree, gotchas, contribution guide |
@@ -49,6 +49,12 @@ What's tested and shipped with pre-built polygons in this repo:
 | Italy (Sicilia) | wine grapes | CORINE 221 | vector-clip | LT@H 5.8% | ✅ |
 | Bulgaria | wheat | CORINE 211 | vector-clip | per session | ✅ |
 | Romania | wheat | CORINE 211 | vector-clip | per session | ✅ |
+| Italy (5 N regions) | soy | EUCROPMAP 233 | d05 loose (sparse) | LOO best ~12.5% | ✅ |
+| Italy (5 N regions) | maize | EUCROPMAP 216 | d30 tight (dense) | LOO mean 15.2% | ✅ |
+| Italy (9 S regions) | durum wheat | EUCROPMAP 212 | d20 tight / d05 sparse | LOO mean 9.0% | ✅ |
+| Kenya | pineapple | OpenStreetMap | osm_estate_boundary | ⚠️ stress-test (n/a) | ✅ polygon only |
+
+⚠️ **Kenya pineapple** is a polygon-only entry: the Del Monte estate boundary is real and reusable, but the crop is out of the model's envelope (perennial + irrigated + single-operator → no epoch budget beat a trailing-3yr baseline). See `data/polygons/INVENTORY.md` and MBI II.10.
 
 For new (country, crop) pairs not in the matrix above, the package picks defaults via the auto-routing rule (see Coverage Matrix appendix below). Treat the first run as best-effort and verify with `cropmask verify <output.geojson>`.
 
@@ -89,6 +95,7 @@ Generalized reference for "which source gives me crop X in country Y?"
 | **ESA WorldCereal v100 (2021)** | Global (106 AEZ tiles) | 10 m | One-off (v200 in pipeline) | Per-pixel crop masks |
 | **USDA CDL** | US only (CONUS from 2008; HI from 2023) | 30 m → 10 m (2024+) | Annual | Per-pixel crop masks, 85 classes |
 | **CORINE Land Cover 2018** | EEA-39 (EU27 + EFTA + W. Balkans + Turkey) | 100 m / vector (≥25 ha MMU) | 6-yearly | Land-cover polygons, 44 classes |
+| **EUCROPMAP 2018 (JRC)** | EU27 + UK | 10 m raster (single EU COG, EPSG:3035) | one-off (2018; 2022 exists) | Per-CROP classes incl. soya 233 / durum 212 / maize 216 / common wheat 211 — streamed via `/vsicurl/`, no download. Density-threshold by crop density: dense→tight, sparse→loose (MBI II.11) |
 | **FAO GAUL 2015** | Global (L0/L1/L2 universal) | Vector | Static | Admin boundaries (no crop info) |
 
 ### Crops × sources
